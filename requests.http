@@ -1,0 +1,54 @@
+GET https://jsonplaceholder.typicode.com/users/3
+
+###
+
+POST https://jsonplaceholder.typicode.com/posts
+Content-Type: application/json
+
+### ส่งตัวเลขถูกต้อง
+GET http://localhost:3000/converter?value=10
+
+### ไม่ส่ง value
+GET http://localhost:3000/converter
+
+### ส่งค่าที่ไม่ใช่ตัวเลข
+GET http://localhost:3000/converter?value=abc
+
+
+
+
+### 5.5 Converter - ถูกต้อง
+GET http://localhost:3000/converter?value=10
+
+### 5.5 Converter - ไม่ส่งค่า
+GET http://localhost:3000/converter
+
+### 5.5 Converter - ค่าไม่ใช่ตัวเลข
+GET http://localhost:3000/converter?value=abc
+
+### 6.1 Shipping - ถูกต้อง
+GET http://localhost:3000/shipping?weight=2.5&zone=north
+
+### 6.1 Shipping - น้ำหนักติดลบ/ผิดพลาด (400)
+GET http://localhost:3000/shipping?weight=-1&zone=north
+
+### 6.1 Shipping - ข้อมูลไม่ครบ (400)
+GET http://localhost:3000/shipping?weight=2
+
+### 6.2 Fine - ถูกต้อง
+GET http://localhost:3000/fine?days=5&type=general
+
+### 6.2 Fine - days ไม่ใช่ตัวเลข (400)
+GET http://localhost:3000/fine?days=abc&type=general
+
+### 6.2 Fine - ไม่ส่งพารามิเตอร์ (400)
+GET http://localhost:3000/fine
+
+### 6.3 Electricity - ถูกต้อง
+GET http://localhost:3000/electricity?units=150&type=residential
+
+### 6.3 Electricity - units ติดลบ (400)
+GET http://localhost:3000/electricity?units=-20&type=residential
+
+### 6.3 Electricity - ไม่ส่งพารามิเตอร์ (400)
+GET http://localhost:3000/electricity
