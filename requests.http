@@ -26,29 +26,60 @@ GET http://localhost:3000/converter
 ### 5.5 Converter - ค่าไม่ใช่ตัวเลข
 GET http://localhost:3000/converter?value=abc
 
-### 6.1 Shipping - ถูกต้อง
+
+
+### 6.1 โจทย์ที่ 1: ค่าบริการจัดส่งพัสดุ (/shipping) — 6 กรณีตามตาราง
+
+### 1. น้ำหนัก 1 กก. เขต bangkok -> 200 OK (total: 50)
+GET http://localhost:3000/shipping?weight=1&zone=bangkok
+
+### 2. น้ำหนัก 2.5 กก. เขต north -> 200 OK (baseFee: 86, zoneFee: 10, total: 96)
 GET http://localhost:3000/shipping?weight=2.5&zone=north
 
-### 6.1 Shipping - น้ำหนักติดลบ/ผิดพลาด (400)
+### 3. น้ำหนัก 0.5 กก. เขต south -> 200 OK (baseFee: 50, zoneFee: 25, total: 75)
+GET http://localhost:3000/shipping?weight=0.5&zone=south
+
+### 4. น้ำหนักติดลบ -> 400 Bad Request
 GET http://localhost:3000/shipping?weight=-1&zone=north
 
-### 6.1 Shipping - ข้อมูลไม่ครบ (400)
-GET http://localhost:3000/shipping?weight=2
+### 5. ไม่ระบุน้ำหนัก (ส่งแค่ zone) -> 400 Bad Request
+GET http://localhost:3000/shipping?zone=north
 
-### 6.2 Fine - ถูกต้อง
+### 6. ชื่อเขตไม่อยู่ในระบบ (mars) -> 400 Bad Request
+GET http://localhost:3000/shipping?weight=2&zone=mars
+
+
+### 6.2 โจทย์ที่ 2: ค่าปรับ (/fine)
+
+### 1. Fine - ถูกต้อง (5 วัน ประเภท general) -> 200 OK
 GET http://localhost:3000/fine?days=5&type=general
 
-### 6.2 Fine - days ไม่ใช่ตัวเลข (400)
-GET http://localhost:3000/fine?days=abc&type=general
+### 2. Fine - ถูกต้อง (0 วัน ประเภท book) -> 200 OK
+GET http://localhost:3000/fine?days=0&type=book
 
-### 6.2 Fine - ไม่ส่งพารามิเตอร์ (400)
+### 3. Fine - ไม่ส่งพารามิเตอร์เลย -> 400 Bad Request
 GET http://localhost:3000/fine
 
-### 6.3 Electricity - ถูกต้อง
+### 4. Fine - days ไม่ใช่ตัวเลข -> 400 Bad Request
+GET http://localhost:3000/fine?days=abc&type=general
+
+### 5. Fine - days ติดลบ -> 400 Bad Request
+GET http://localhost:3000/fine?days=-3&type=general
+
+
+### 6.3 โจทย์ที่ 3: ค่าไฟฟ้า (/electricity)
+
+### 1. Electricity - ถูกต้อง (150 หน่วย ประเภท residential) -> 200 OK
 GET http://localhost:3000/electricity?units=150&type=residential
 
-### 6.3 Electricity - units ติดลบ (400)
+### 2. Electricity - ถูกต้อง (300 หน่วย ประเภท commercial) -> 200 OK
+GET http://localhost:3000/electricity?units=300&type=commercial
+
+### 3. Electricity - ขาดพารามิเตอร์ type -> 400 Bad Request
+GET http://localhost:3000/electricity?units=150
+
+### 4. Electricity - units ติดลบ -> 400 Bad Request
 GET http://localhost:3000/electricity?units=-20&type=residential
 
-### 6.3 Electricity - ไม่ส่งพารามิเตอร์ (400)
-GET http://localhost:3000/electricity
+### 5. Electricity - units ไม่ใช่ตัวเลข -> 400 Bad Request
+GET http://localhost:3000/electricity?units=xyz&type=residential

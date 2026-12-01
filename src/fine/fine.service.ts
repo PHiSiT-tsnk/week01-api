@@ -7,7 +7,7 @@ export class FineService {
   calculateFine(days: number, rawType: string) {
     const type = rawType.trim().toLowerCase() as FineType;
 
-    // ปรับอัตราค่าปรับต่อวันตามใบงาน
+    // ใบงาน
     const ratePerDayMap: Record<FineType, number> = {
       general: 20,
       book: 10,
