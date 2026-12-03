@@ -14,9 +14,6 @@ GET http://localhost:3000/converter
 ### ส่งค่าที่ไม่ใช่ตัวเลข
 GET http://localhost:3000/converter?value=abc
 
-
-
-
 ### 5.5 Converter - ถูกต้อง
 GET http://localhost:3000/converter?value=10
 
@@ -28,7 +25,7 @@ GET http://localhost:3000/converter?value=abc
 
 
 
-### 6.1 โจทย์ที่ 1: ค่าบริการจัดส่งพัสดุ (/shipping) — 6 กรณีตามตาราง
+### 6.1 โจทย์ที่ 1: ค่าบริการจัดส่งพัสดุ 
 
 ### 1. น้ำหนัก 1 กก. เขต bangkok -> 200 OK (total: 50)
 GET http://localhost:3000/shipping?weight=1&zone=bangkok
@@ -49,37 +46,43 @@ GET http://localhost:3000/shipping?zone=north
 GET http://localhost:3000/shipping?weight=2&zone=mars
 
 
-### 6.2 โจทย์ที่ 2: ค่าปรับ (/fine)
+### 6.2 ค่าปรับ (/fine) 
 
-### 1. Fine - ถูกต้อง (5 วัน ประเภท general) -> 200 OK
-GET http://localhost:3000/fine?days=5&type=general
+### 1. ?days=2&type=general -> คาดหวัง: ค่าปรับ 0 บาท (200 OK)
+GET http://localhost:3000/fine?days=2&type=general
 
-### 2. Fine - ถูกต้อง (0 วัน ประเภท book) -> 200 OK
-GET http://localhost:3000/fine?days=0&type=book
+### 2. ?days=8&type=general -> คาดหวัง: ค่าปรับ 25 บาท (200 OK)
+GET http://localhost:3000/fine?days=8&type=general
 
-### 3. Fine - ไม่ส่งพารามิเตอร์เลย -> 400 Bad Request
-GET http://localhost:3000/fine
+### 3. ?days=10&type=reserve -> คาดหวัง: ค่าปรับ 140 บาท (200 OK)
+GET http://localhost:3000/fine?days=10&type=reserve
 
-### 4. Fine - days ไม่ใช่ตัวเลข -> 400 Bad Request
-GET http://localhost:3000/fine?days=abc&type=general
+### 4. ?days=60&type=reference -> คาดหวัง: ค่าปรับ 500 บาท ชนเพดาน (200 OK)
+GET http://localhost:3000/fine?days=60&type=reference
 
-### 5. Fine - days ติดลบ -> 400 Bad Request
+### 5. ?days=-3&type=general -> คาดหวัง: รหัสสถานะกลุ่ม 400
 GET http://localhost:3000/fine?days=-3&type=general
 
+### 6. ?days=5&type=magazine -> คาดหวัง: รหัสสถานะกลุ่ม 400
+GET http://localhost:3000/fine?days=5&type=magazine
 
-### 6.3 โจทย์ที่ 3: ค่าไฟฟ้า (/electricity)
 
-### 1. Electricity - ถูกต้อง (150 หน่วย ประเภท residential) -> 200 OK
-GET http://localhost:3000/electricity?units=150&type=residential
+### 6.3 ค่าไฟฟ้า (/electricity) 
 
-### 2. Electricity - ถูกต้อง (300 หน่วย ประเภท commercial) -> 200 OK
-GET http://localhost:3000/electricity?units=300&type=commercial
+### 1. ?units=100&type=residential -> คาดหวัง: ยอดรวม 340 บาท (200 OK)
+GET http://localhost:3000/electricity?units=100&type=residential
 
-### 3. Electricity - ขาดพารามิเตอร์ type -> 400 Bad Request
-GET http://localhost:3000/electricity?units=150
+### 2. ?units=200&type=residential -> คาดหวัง: ยอดรวม 690 บาท (200 OK)
+GET http://localhost:3000/electricity?units=200&type=residential
 
-### 4. Electricity - units ติดลบ -> 400 Bad Request
-GET http://localhost:3000/electricity?units=-20&type=residential
+### 3. ?units=500&type=business -> คาดหวัง: ยอดรวม 1940 บาท (200 OK)
+GET http://localhost:3000/electricity?units=500&type=business
 
-### 5. Electricity - units ไม่ใช่ตัวเลข -> 400 Bad Request
-GET http://localhost:3000/electricity?units=xyz&type=residential
+### 4. ?units=0&type=residential -> คาดหวัง: ยอดรวม 40 บาท ค่าบริการอย่างเดียว (200 OK)
+GET http://localhost:3000/electricity?units=0&type=residential
+
+### 5. ?units=abc&type=residential -> คาดหวัง: รหัสสถานะกลุ่ม 400
+GET http://localhost:3000/electricity?units=abc&type=residential
+
+### 6. ?units=100&type=factory -> คาดหวัง: รหัสสถานะกลุ่ม 400
+GET http://localhost:3000/electricity?units=100&type=factory

@@ -1,37 +1,35 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 
-export type ShippingZone = 'bangkok' | 'central' | 'north' | 'northeast' | 'east' | 'south';
+export type ShippingZone = 'bangkok' | 'north' | 'south';
 
 @Injectable()
 export class ShippingService {
   calculateShipping(weight: number, rawZone: string) {
     const zone = rawZone.trim().toLowerCase() as ShippingZone;
 
-    // ใบงาน
-    const zoneRates: Record<ShippingZone, { base: number; perKg: number }> = {
-      bangkok: { base: 30, perKg: 10 },
-      central: { base: 40, perKg: 12 },
-      north: { base: 50, perKg: 15 },
-      northeast: { base: 50, perKg: 15 },
-      east: { base: 45, perKg: 12 },
-      south: { base: 55, perKg: 18 },
+    const zoneFeeMap: Record<ShippingZone, number> = {
+      bangkok: 0,
+      north: 10,
+      south: 25,
     };
 
-    const rate = zoneRates[zone];
-    if (!rate) {
+    const zoneFee = zoneFeeMap[zone];
+    if (zoneFee === undefined) {
       throw new BadRequestException(
-        `zone ไม่ถูกต้อง (รองรับ: ${Object.keys(zoneRates).join(', ')})`,
+        `zone ไม่ถูกต้อง (รองรับ: ${Object.keys(zoneFeeMap).join(', ')})`,
       );
     }
 
-    const totalCost = rate.base + weight * rate.perKg;
+    const extraWeight = weight > 1 ? Math.ceil(weight - 1) : 0;
+    const baseFee = 50 + extraWeight * 18;
+    const total = baseFee + zoneFee;
 
     return {
       weight,
       zone,
-      baseFee: rate.base,
-      perKgFee: rate.perKg,
-      totalCost,
+      baseFee,
+      zoneFee,
+      total,
     };
   }
 }
